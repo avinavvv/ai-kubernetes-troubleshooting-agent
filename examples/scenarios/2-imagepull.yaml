@@ -1,0 +1,17 @@
+# Scenario 2 - ImagePullBackOff: the image tag does not exist.
+apiVersion: v1
+kind: Namespace
+metadata: {name: k8s-agent-test-imagepull}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: inventory-service, namespace: k8s-agent-test-imagepull}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: inventory-service}}
+  template:
+    metadata: {labels: {app: inventory-service}}
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.27-wrong-tag

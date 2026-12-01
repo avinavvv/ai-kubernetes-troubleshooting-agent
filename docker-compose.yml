@@ -1,0 +1,50 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    container_name: ai-k8s-agent-backend
+    env_file:
+      - ./backend/.env
+    environment:
+      - CORS_ORIGINS=["http://localhost:3001"]
+      # kubectl inside the container reads your kubeconfig from this mounted path.
+      - KUBECONFIG_PATH=/kube/config
+      # Only for display: the dashboard shows which file on your machine is used.
+      - KUBECONFIG_DISPLAY_PATH=${KUBECONFIG_HOST_PATH:-~/.kube/config}
+      # kind/minikube listen on 127.0.0.1 on your machine; reach them via host.docker.internal.
+      - KUBE_REWRITE_LOCALHOST=true
+      # Verifies signed-in users and saves investigation history (values from the root .env).
+      - INSFORGE_URL=${INSFORGE_URL:?Set INSFORGE_URL in .env}
+    volumes:
+      # Read-only: the agent can never modify your kubeconfig.
+      - ${KUBECONFIG_HOST_PATH:-${HOME}/.kube/config}:/kube/config:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "8001:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # The browser calls the backend directly, so this is the host-facing URL.
+        NEXT_PUBLIC_API_BASE_URL: http://localhost:8001
+        # InsForge auth, realtime and history. The anon key is a public client key.
+        NEXT_PUBLIC_INSFORGE_URL: ${INSFORGE_URL:?Set INSFORGE_URL in .env}
+        NEXT_PUBLIC_INSFORGE_ANON_KEY: ${INSFORGE_ANON_KEY:?Set INSFORGE_ANON_KEY in .env}
+    environment:
+      - NEXT_PUBLIC_INSFORGE_URL=${INSFORGE_URL}
+      - NEXT_PUBLIC_INSFORGE_ANON_KEY=${INSFORGE_ANON_KEY}
+    container_name: ai-k8s-agent-frontend
+    ports:
+      - "3001:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped

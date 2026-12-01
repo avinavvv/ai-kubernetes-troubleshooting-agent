@@ -1,0 +1,25 @@
+# Control case: everything works, so the agent should report no issues.
+apiVersion: v1
+kind: Namespace
+metadata: {name: k8s-agent-test-healthy}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: hello, namespace: k8s-agent-test-healthy}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: hello}}
+  template:
+    metadata: {labels: {app: hello}}
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.27-alpine
+          ports: [{containerPort: 80}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: hello, namespace: k8s-agent-test-healthy}
+spec:
+  selector: {app: hello}
+  ports: [{port: 80, targetPort: 80}]

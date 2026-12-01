@@ -1,0 +1,55 @@
+
+[notice] A new release of pip is available: 25.0.1 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+........................................................................ [ 77%]
+.....................                                                    [100%]
+=============================== warnings summary ===============================
+../usr/local/lib/python3.12/site-packages/starlette/testclient.py:37
+  /usr/local/lib/python3.12/site-packages/starlette/testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.12.16-final-0 _______________
+
+Name                                    Stmts   Miss  Cover
+-----------------------------------------------------------
+app/__init__.py                             0      0   100%
+app/ai/__init__.py                          0      0   100%
+app/ai/agent.py                            27      0   100%
+app/ai/confidence.py                       46      4    91%
+app/ai/fixes.py                            37      7    81%
+app/ai/llm_client.py                       77      9    88%
+app/ai/prompt_builder.py                   69     14    80%
+app/ai/root_cause.py                       17      2    88%
+app/api/__init__.py                         0      0   100%
+app/api/clusters.py                        14      0   100%
+app/api/health.py                           7      1    86%
+app/api/investigate.py                     51      7    86%
+app/api/router.py                           6      0   100%
+app/core/__init__.py                        0      0   100%
+app/core/auth.py                           32      5    84%
+app/core/config.py                         30      0   100%
+app/core/errors.py                         15      0   100%
+app/core/logging.py                         5      0   100%
+app/kubernetes/__init__.py                  0      0   100%
+app/kubernetes/clusters.py                 57     13    77%
+app/kubernetes/deployments.py              33      4    88%
+app/kubernetes/events.py                   50      3    94%
+app/kubernetes/kubectl.py                 108     49    55%
+app/kubernetes/logs.py                     58      2    97%
+app/kubernetes/network.py                  85     11    87%
+app/kubernetes/pods.py                     61      8    87%
+app/kubernetes/utils.py                    25      5    80%
+app/main.py                                26      3    88%
+app/models/__init__.py                      0      0   100%
+app/models/diagnosis.py                    59      2    97%
+app/models/health.py                        4      0   100%
+app/models/investigation.py                28      0   100%
+app/models/problem.py                       6      0   100%
+app/services/__init__.py                    0      0   100%
+app/services/history.py                    67      5    93%
+app/services/investigation_service.py      51     32    37%
+-----------------------------------------------------------
+TOTAL                                    1151    186    84%
+93 passed, 1 warning in 1.11s

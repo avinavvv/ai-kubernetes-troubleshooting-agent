@@ -1,0 +1,25 @@
+# Scenario 4 - Service selector mismatch: the Service selects app=checkout, the pods are app=checkout-v2.
+apiVersion: v1
+kind: Namespace
+metadata: {name: k8s-agent-test-selector}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: checkout, namespace: k8s-agent-test-selector}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: checkout-v2}}
+  template:
+    metadata: {labels: {app: checkout-v2}}
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.27-alpine
+          ports: [{containerPort: 80}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: checkout-service, namespace: k8s-agent-test-selector}
+spec:
+  selector: {app: checkout}
+  ports: [{port: 80, targetPort: 80}]
